@@ -1,6 +1,7 @@
 package com.welcomemobilecity.dto;
 
 import com.welcomemobilecity.entity.Product;
+import com.welcomemobilecity.entity.ProductRequest;
 
 public class ProductMapper {
 
@@ -10,7 +11,6 @@ public class ProductMapper {
         }
 
         return ProductDTO.builder()
-                .id(product.getId())
                 .name(product.getName())
                 .description(product.getDescription())
                 .price(product.getPrice())
@@ -22,6 +22,24 @@ public class ProductMapper {
                 .active(product.getActive())
                 .createdAt(product.getCreatedAt())
                 .updatedAt(product.getUpdatedAt())
+                .build();
+    }
+
+    public static ProductResponseDTO toDTO(ProductRequest productRequest){
+        if (productRequest == null) {
+            return null;
+        }
+
+        return ProductResponseDTO.builder()
+                .productName(productRequest.getProductName())
+                .category(productRequest.getCategory() != null ? productRequest.getCategory().getName() : null)
+                .description(productRequest.getDescription())
+                .expectedPrice(productRequest.getExpectedPrice())
+                .urgency(productRequest.getUrgency().name().toLowerCase())
+                .status(productRequest.getStatus().name().toLowerCase())
+                .createdAt(productRequest.getCreatedAt())
+                .adminReply(productRequest.getAdminReply())
+                .user(productRequest.getUser() != null ? productRequest.getUser().getName() : null)
                 .build();
     }
 }

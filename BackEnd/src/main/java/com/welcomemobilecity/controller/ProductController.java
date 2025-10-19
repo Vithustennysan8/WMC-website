@@ -1,5 +1,6 @@
 package com.welcomemobilecity.controller;
 
+import com.welcomemobilecity.dto.ProductDTO;
 import com.welcomemobilecity.dto.ProductMapper;
 import com.welcomemobilecity.entity.Category;
 import com.welcomemobilecity.entity.Product;
@@ -29,43 +30,7 @@ public class ProductController {
     
     @Autowired
     private CategoryService categoryService;
-    
-    @GetMapping("/test")
-    public ResponseEntity<String> testEndpoint() {
-        return ResponseEntity.ok("Product controller is working");
-    }
-    
-    @GetMapping("/simple")
-    public ResponseEntity<List<Map<String, Object>>> getSimpleProducts() {
-        try {
-            List<Product> products = productService.getAllProducts(PageRequest.of(0, 5)).getContent();
-            List<Map<String, Object>> simpleProducts = products.stream()
-                .map(product -> {
-                    Map<String, Object> simpleProduct = new HashMap<>();
-                    simpleProduct.put("id", product.getId());
-                    simpleProduct.put("name", product.getName());
-                    simpleProduct.put("description", product.getDescription());
-                    simpleProduct.put("price", product.getPrice());
-                    simpleProduct.put("quantity", product.getQuantity());
-                    simpleProduct.put("brand", product.getBrand());
-                    simpleProduct.put("imageUrl", product.getImageUrl());
-                    simpleProduct.put("active", product.getActive());
-                    if (product.getCategory() != null) {
-                        Map<String, Object> category = new HashMap<>();
-                        category.put("id", product.getCategory().getId());
-                        category.put("name", product.getCategory().getName());
-                        simpleProduct.put("category", category);
-                    }
-                    return simpleProduct;
-                })
-                .collect(java.util.stream.Collectors.toList());
-            return ResponseEntity.ok(simpleProducts);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.status(500).build();
-        }
-    }
-    
+
     @GetMapping
     public ResponseEntity<Map<String, Object>> getAllProducts(
             @RequestParam(defaultValue = "0") int page,
@@ -115,29 +80,6 @@ public class ProductController {
                 products = productService.getAllProducts(pageable);
             }
 
-//            // Convert products to simple format to avoid serialization issues
-//            List<Map<String, Object>> simpleProducts = products.getContent().stream()
-//                .map(product -> {
-//                    Map<String, Object> simpleProduct = new HashMap<>();
-//                    simpleProduct.put("id", product.getId());
-//                    simpleProduct.put("name", product.getName());
-//                    simpleProduct.put("description", product.getDescription());
-//                    simpleProduct.put("price", product.getPrice());
-//                    simpleProduct.put("quantity", product.getQuantity());
-//                    simpleProduct.put("brand", product.getBrand());
-//                    simpleProduct.put("imageUrl", product.getImageUrl());
-//                    simpleProduct.put("active", product.getActive());
-//                    if (product.getCategory() != null) {
-//                        Map<String, Object> categoryMap = new HashMap<>();
-//                        categoryMap.put("id", product.getCategory().getId());
-//                        categoryMap.put("name", product.getCategory().getName());
-//                        simpleProduct.put("category", categoryMap);
-//                    }
-//                    return simpleProduct;
-//                })
-//                .collect(java.util.stream.Collectors.toList());
-
-
             Map<String, Object> response = new HashMap<>();
             response.put("products", products.getContent().stream().map(ProductMapper::toDTO));
             response.put("currentPage", products.getNumber());
@@ -159,23 +101,8 @@ public class ProductController {
         try {
             Optional<Product> product = productService.getProductById(id);
             if (product.isPresent()) {
-                Product p = product.get();
-                Map<String, Object> simpleProduct = new HashMap<>();
-                simpleProduct.put("id", p.getId());
-                simpleProduct.put("name", p.getName());
-                simpleProduct.put("description", p.getDescription());
-                simpleProduct.put("price", p.getPrice());
-                simpleProduct.put("quantity", p.getQuantity());
-                simpleProduct.put("brand", p.getBrand());
-                simpleProduct.put("imageUrl", p.getImageUrl());
-                simpleProduct.put("active", p.getActive());
-                if (p.getCategory() != null) {
-                    Map<String, Object> categoryMap = new HashMap<>();
-                    categoryMap.put("id", p.getCategory().getId());
-                    categoryMap.put("name", p.getCategory().getName());
-                    simpleProduct.put("category", categoryMap);
-                }
-                return ResponseEntity.ok(simpleProduct);
+                Optional<ProductDTO> productDTO = product.map(ProductMapper::toDTO);
+                return ResponseEntity.ok(productDTO);
             } else {
                 Map<String, String> error = new HashMap<>();
                 error.put("message", "Product not found");

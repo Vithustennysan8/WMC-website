@@ -66,7 +66,13 @@ public class ProductRequestService {
         
         request.setDescription(requestDto.getDescription());
         request.setExpectedPrice(requestDto.getExpectedPrice());
-        request.setUrgency(requestDto.getUrgency());
+
+        request.setUrgency(switch (requestDto.getUrgency()) {
+            case "low" -> ProductRequest.Urgency.LOW;
+            case "medium" -> ProductRequest.Urgency.MEDIUM;
+            case "high" -> ProductRequest.Urgency.HIGH;
+            default -> ProductRequest.Urgency.MEDIUM;
+        });
         request.setUser(user);
         request.setStatus(ProductRequest.Status.PENDING);
         
@@ -96,7 +102,12 @@ public class ProductRequestService {
         
         request.setDescription(requestDto.getDescription());
         request.setExpectedPrice(requestDto.getExpectedPrice());
-        request.setUrgency(requestDto.getUrgency());
+        request.setUrgency(switch (requestDto.getUrgency()) {
+            case "low" -> ProductRequest.Urgency.LOW;
+            case "medium" -> ProductRequest.Urgency.MEDIUM;
+            case "high" -> ProductRequest.Urgency.HIGH;
+            default -> ProductRequest.Urgency.MEDIUM;
+        });
         
         return productRequestRepository.save(request);
     }

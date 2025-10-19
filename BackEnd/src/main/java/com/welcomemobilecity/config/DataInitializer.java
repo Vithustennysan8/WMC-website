@@ -73,7 +73,7 @@ public class DataInitializer implements CommandLineRunner {
         iphone.setCategory(mobileCategory);
         iphone.setBrand("Apple");
         iphone.setSku("IPH15PRO");
-        iphone.setImageUrl("https://via.placeholder.com/300x300?text=iPhone+15+Pro");
+        iphone.setImageUrl("https://upload.wikimedia.org/wikipedia/commons/6/6c/IPhone_15_Pro_Blue_Titanium_PNG.png");
         productRepository.save(iphone);
         
         Product samsung = new Product();
@@ -84,7 +84,7 @@ public class DataInitializer implements CommandLineRunner {
         samsung.setCategory(mobileCategory);
         samsung.setBrand("Samsung");
         samsung.setSku("SGS24");
-        samsung.setImageUrl("https://via.placeholder.com/300x300?text=Galaxy+S24");
+        samsung.setImageUrl("https://images.samsung.com/is/image/samsung/p6pim/levant/2401/gallery/levant-galaxy-s24-s921-sm-s921blbamea-thumb-539678580?$344_344_PNG$");
         productRepository.save(samsung);
         
         // Speakers
@@ -98,7 +98,7 @@ public class DataInitializer implements CommandLineRunner {
         speaker.setCategory(speakersCategory);
         speaker.setBrand("JBL");
         speaker.setSku("JBLCH5");
-        speaker.setImageUrl("https://via.placeholder.com/300x300?text=JBL+Charge+5");
+        speaker.setImageUrl("https://www.jbl.com/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw3c59e2a9/JBL_Charge_5_Hero_Blue_1605x1605.png");
         productRepository.save(speaker);
         
         // Back Cases
@@ -112,7 +112,7 @@ public class DataInitializer implements CommandLineRunner {
         case1.setCategory(casesCategory);
         case1.setBrand("Spigen");
         case1.setSku("SPGIPH15C");
-        case1.setImageUrl("https://via.placeholder.com/300x300?text=iPhone+Case");
+        case1.setImageUrl("https://www.spigen.com/products/iphone-15-series-case-ultra-hybrid-crystal-clear");
         productRepository.save(case1);
         
         // Headsets
@@ -126,7 +126,7 @@ public class DataInitializer implements CommandLineRunner {
         headset.setCategory(headsetsCategory);
         headset.setBrand("Sony");
         headset.setSku("SONYWH1000XM5");
-        headset.setImageUrl("https://via.placeholder.com/300x300?text=Sony+Headphones");
+        headset.setImageUrl("https://m.media-amazon.com/images/I/61dFl3cOqPL._AC_SL1500_.jpg");
         productRepository.save(headset);
         
         // Accessories
@@ -140,7 +140,7 @@ public class DataInitializer implements CommandLineRunner {
         charger.setCategory(accessoriesCategory);
         charger.setBrand("Anker");
         charger.setSku("ANKUSBC30");
-        charger.setImageUrl("https://via.placeholder.com/300x300?text=USB+C+Charger");
+        charger.setImageUrl("https://www.anker.com/ae/products/a2337-30w-usb-c-charger");
         productRepository.save(charger);
     }
 }

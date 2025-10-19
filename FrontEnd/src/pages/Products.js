@@ -13,7 +13,7 @@ const Products = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || '');
+  const [selectedCategory, setSelectedCategory] = useState("");
   const [sortBy, setSortBy] = useState('name');
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
@@ -77,19 +77,19 @@ const Products = () => {
 
   const handleSearch = (e) => {
     e.preventDefault();
-    setCurrentPage(1);
+    setCurrentPage(0);
     fetchProducts();
   };
 
   const handleCategoryChange = (category) => {
     setSelectedCategory(category);
-    setCurrentPage(1);
-    setSearchParams(category ? { category } : {});
+    setCurrentPage(0);
+    // setSearchParams(category ? { category } : {});
   };
 
   const handleSortChange = (sort) => {
     setSortBy(sort);
-    setCurrentPage(1);
+    setCurrentPage(0);
   };
 
   const getStatusBadge = (quantity) => {

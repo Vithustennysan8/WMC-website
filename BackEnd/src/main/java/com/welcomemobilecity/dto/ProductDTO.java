@@ -14,7 +14,6 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @Builder
 public class ProductDTO {
-    private Long id;
     private String name;
     private String description;
     private BigDecimal price;
