@@ -1,6 +1,8 @@
 package com.welcomemobilecity.controller;
 
 import com.welcomemobilecity.dto.AdvanceBookingDto;
+import com.welcomemobilecity.dto.AdvanceBookingResponseDTO;
+import com.welcomemobilecity.dto.Mapper;
 import com.welcomemobilecity.entity.AdvanceBooking;
 import com.welcomemobilecity.entity.User;
 import com.welcomemobilecity.service.AdvanceBookingService;
@@ -57,7 +59,7 @@ public class AdvanceBookingController {
             }
             
             Map<String, Object> response = new HashMap<>();
-            response.put("bookings", bookings.getContent());
+            response.put("bookings", bookings.getContent().stream().map(Mapper::toDTO));
             response.put("currentPage", bookings.getNumber());
             response.put("totalItems", bookings.getTotalElements());
             response.put("totalPages", bookings.getTotalPages());
@@ -73,10 +75,11 @@ public class AdvanceBookingController {
     }
     
     @GetMapping("/user")
-    public ResponseEntity<List<AdvanceBooking>> getUserBookings() {
+    public ResponseEntity<List<AdvanceBookingResponseDTO>> getUserBookings() {
         try {
             User currentUser = authService.getCurrentUser();
-            List<AdvanceBooking> bookings = advanceBookingService.getUserBookings(currentUser);
+            List<AdvanceBookingResponseDTO> bookings = advanceBookingService.getUserBookings(currentUser)
+                    .stream().map(Mapper::toDTO).toList();
             return ResponseEntity.ok(bookings);
         } catch (Exception e) {
             return ResponseEntity.badRequest().build();
@@ -108,7 +111,7 @@ public class AdvanceBookingController {
     public ResponseEntity<?> createBooking(@Valid @RequestBody AdvanceBookingDto bookingDto) {
         try {
             User currentUser = authService.getCurrentUser();
-            AdvanceBooking booking = advanceBookingService.createBooking(bookingDto, currentUser);
+            AdvanceBookingResponseDTO booking = advanceBookingService.createBooking(bookingDto, currentUser);
             return ResponseEntity.ok(booking);
         } catch (Exception e) {
             Map<String, String> error = new HashMap<>();

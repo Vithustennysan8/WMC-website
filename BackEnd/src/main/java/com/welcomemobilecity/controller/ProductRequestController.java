@@ -1,8 +1,8 @@
 package com.welcomemobilecity.controller;
 
-import com.welcomemobilecity.dto.ProductMapper;
+import com.welcomemobilecity.dto.Mapper;
 import com.welcomemobilecity.dto.ProductRequestDto;
-import com.welcomemobilecity.dto.ProductResponseDTO;
+import com.welcomemobilecity.dto.ProductRequestResponseDTO;
 import com.welcomemobilecity.entity.ProductRequest;
 import com.welcomemobilecity.entity.User;
 import com.welcomemobilecity.service.ProductRequestService;
@@ -67,7 +67,7 @@ public class ProductRequestController {
             }
             
             Map<String, Object> response = new HashMap<>();
-            response.put("requests", requests.getContent().stream().map(ProductMapper::toDTO));
+            response.put("requests", requests.getContent().stream().map(Mapper::toDTO));
             response.put("currentPage", requests.getNumber());
             response.put("totalItems", requests.getTotalElements());
             response.put("totalPages", requests.getTotalPages());
@@ -83,11 +83,11 @@ public class ProductRequestController {
     }
     
     @GetMapping("/user")
-    public ResponseEntity<List<ProductResponseDTO>> getUserRequests() {
+    public ResponseEntity<List<ProductRequestResponseDTO>> getUserRequests() {
         try {
             User currentUser = authService.getCurrentUser();
-            List<ProductResponseDTO> requests = productRequestService.getUserRequests(currentUser).stream()
-                    .map(ProductMapper::toDTO).toList();
+            List<ProductRequestResponseDTO> requests = productRequestService.getUserRequests(currentUser).stream()
+                    .map(Mapper::toDTO).toList();
             return ResponseEntity.ok(requests);
         } catch (Exception e) {
             return ResponseEntity.badRequest().build();

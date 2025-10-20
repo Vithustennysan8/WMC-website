@@ -1,9 +1,11 @@
 package com.welcomemobilecity.controller;
 
-import com.welcomemobilecity.dto.ProductDTO;
-import com.welcomemobilecity.dto.ProductMapper;
+import com.welcomemobilecity.dto.ProductResponseDTO;
+import com.welcomemobilecity.dto.Mapper;
 import com.welcomemobilecity.entity.Category;
 import com.welcomemobilecity.entity.Product;
+import com.welcomemobilecity.entity.User;
+import com.welcomemobilecity.service.AuthService;
 import com.welcomemobilecity.service.CategoryService;
 import com.welcomemobilecity.service.ProductService;
 import jakarta.validation.Valid;
@@ -12,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,6 +33,9 @@ public class ProductController {
     
     @Autowired
     private CategoryService categoryService;
+
+    @Autowired
+    private AuthService authService;
 
     @GetMapping
     public ResponseEntity<Map<String, Object>> getAllProducts(
@@ -81,7 +87,7 @@ public class ProductController {
             }
 
             Map<String, Object> response = new HashMap<>();
-            response.put("products", products.getContent().stream().map(ProductMapper::toDTO));
+            response.put("products", products.getContent().stream().map(Mapper::toDTO));
             response.put("currentPage", products.getNumber());
             response.put("totalItems", products.getTotalElements());
             response.put("totalPages", products.getTotalPages());
@@ -101,7 +107,7 @@ public class ProductController {
         try {
             Optional<Product> product = productService.getProductById(id);
             if (product.isPresent()) {
-                Optional<ProductDTO> productDTO = product.map(ProductMapper::toDTO);
+                Optional<ProductResponseDTO> productDTO = product.map(Mapper::toDTO);
                 return ResponseEntity.ok(productDTO);
             } else {
                 Map<String, String> error = new HashMap<>();
@@ -118,6 +124,14 @@ public class ProductController {
     @PostMapping
     public ResponseEntity<?> createProduct(@Valid @RequestBody Product product) {
         try {
+            User currentUser = authService.getCurrentUser();
+
+            if (currentUser.getRole() != User.Role.ADMIN) {
+                Map<String, String> error = new HashMap<>();
+                error.put("message", "Access denied");
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
+            }
+
             Product createdProduct = productService.createProduct(product);
             return ResponseEntity.ok(createdProduct);
         } catch (Exception e) {
@@ -130,6 +144,14 @@ public class ProductController {
     @PutMapping("/{id}")
     public ResponseEntity<?> updateProduct(@PathVariable Long id, @Valid @RequestBody Product productDetails) {
         try {
+            User currentUser = authService.getCurrentUser();
+
+            if (currentUser.getRole() != User.Role.ADMIN) {
+                Map<String, String> error = new HashMap<>();
+                error.put("message", "Access denied");
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
+            }
+
             Product updatedProduct = productService.updateProduct(id, productDetails);
             return ResponseEntity.ok(updatedProduct);
         } catch (RuntimeException e) {
@@ -142,6 +164,14 @@ public class ProductController {
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteProduct(@PathVariable Long id) {
         try {
+            User currentUser = authService.getCurrentUser();
+
+            if (currentUser.getRole() != User.Role.ADMIN) {
+                Map<String, String> error = new HashMap<>();
+                error.put("message", "Access denied");
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
+            }
+
             productService.deleteProduct(id);
             Map<String, String> response = new HashMap<>();
             response.put("message", "Product deleted successfully");

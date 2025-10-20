@@ -2,7 +2,7 @@ import axios from 'axios';
 import { toast } from 'react-toastify';
 
 // Base URL - Update this to match your Spring Boot backend
-const BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080/api';
+const BASE_URL = process.env.REACT_APP_API_URL || 'http://192.168.181.83:8080/api';
 
 // Create axios instance
 const api = axios.create({

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { productsAPI, categoriesAPI } from '../services/api';
 import Card from '../components/UI/Card';
 import Button from '../components/UI/Button';
@@ -9,7 +9,6 @@ import ProductImage from '../components/UI/ProductImage';
 import { toast } from 'react-toastify';
 
 const Products = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -18,7 +17,6 @@ const Products = () => {
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [categories, setCategories] = useState([]);
-  const [fetchingCategories, setFetchingCategories] = useState(true);
 
   const sortOptions = [
     { value: 'name', label: 'Name A-Z' },
@@ -56,7 +54,6 @@ const Products = () => {
   };
 
   const fetchCategories = async () => {
-    setFetchingCategories(true);
     try {
       const response = await categoriesAPI.getAll();
       const dynamicCategories = [
@@ -70,9 +67,7 @@ const Products = () => {
     } catch (error) {
       toast.error('Failed to fetch categories');
       console.error('Error fetching categories:', error);
-    } finally {
-      setFetchingCategories(false);
-    }
+    } 
   };
 
   const handleSearch = (e) => {

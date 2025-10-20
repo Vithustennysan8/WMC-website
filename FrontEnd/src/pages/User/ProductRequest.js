@@ -182,6 +182,27 @@ const ProductRequest = () => {
     }).format(price);
   };
 
+  const handleDelete = async (requestId, productName) => {
+    if (!window.confirm(`Are you sure you want to delete the request for "${productName}"? This action cannot be undone.`)) {
+      return;
+    }
+
+    try {
+      await requestsAPI.delete(requestId);
+      toast.success('Request deleted successfully');
+      // Refresh requests list
+      fetchRequests();
+    } catch (error) {
+      toast.error('Failed to delete request');
+      console.error('Error deleting request:', error);
+    }
+  };
+
+  const canDeleteRequest = (request) => {
+    // Only allow deletion of pending requests
+    return request.status === 'pending';
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -313,9 +334,19 @@ const ProductRequest = () => {
                     <div key={request.id} className="border border-gray-200 rounded-lg p-4">
                       <div className="flex justify-between items-start mb-2">
                         <h3 className="font-semibold text-gray-900">{request.productName}</h3>
-                        <div className="flex gap-2">
+                        <div className="flex gap-2 items-center">
                           {getStatusBadge(request.status)}
                           {getUrgencyBadge(request.urgency)}
+                          {canDeleteRequest(request) && (
+                            <Button
+                              variant="danger"
+                              size="small"
+                              onClick={() => handleDelete(request.id, request.productName)}
+                              className="ml-2"
+                            >
+                              Delete
+                            </Button>
+                          )}
                         </div>
                       </div>
                       

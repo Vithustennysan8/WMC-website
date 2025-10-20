@@ -167,6 +167,27 @@ const AdvanceBooking = () => {
     return product ? product.price : 0;
   };
 
+  const canDeleteBooking = (booking) => {
+    // Only allow deletion of pending bookings
+    return booking.status === 'pending';
+  };
+
+  const handleDelete = async (bookingId) => {
+    if (!window.confirm('Are you sure you want to delete this booking? This action cannot be undone.')) {
+      return;
+    }
+    
+    try {
+      await bookingsAPI.delete(bookingId);
+      toast.success('Booking deleted successfully');
+      // Refresh bookings list
+      fetchData();
+    } catch (error) {
+      toast.error('Failed to delete booking');
+      console.error('Error deleting booking:', error);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -287,9 +308,21 @@ const AdvanceBooking = () => {
                     <div key={booking.id} className="border border-gray-200 rounded-lg p-4">
                       <div className="flex justify-between items-start mb-2">
                         <h3 className="font-semibold text-gray-900">
-                          {getProductName(booking.productId)}
+                          {booking.product}
                         </h3>
-                        {getStatusBadge(booking.status)}
+                        <div className="flex gap-2 items-center">
+                          {getStatusBadge(booking.status)}
+                          {canDeleteBooking(booking) && (
+                            <Button
+                              variant="danger"
+                              size="small"
+                              onClick={() => handleDelete(booking.id)}
+                              className="ml-2"
+                            >
+                              Delete
+                            </Button>
+                          )}
+                        </div>
                       </div>
                       
                       <div className="grid grid-cols-2 gap-4 text-sm text-gray-600 mb-2">

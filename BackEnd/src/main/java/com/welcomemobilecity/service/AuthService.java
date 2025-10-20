@@ -40,7 +40,11 @@ public class AuthService {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setPhone(request.getPhone());
         user.setAddress(request.getAddress());
-        user.setRole(request.getRole());
+        user.setRole(switch (request.getRole()){
+            case "user" -> User.Role.USER;
+            case "admin" -> User.Role.ADMIN;
+            default -> User.Role.USER;
+        });
         
         User savedUser = userRepository.save(user);
         String token = jwtUtil.generateToken(savedUser.getEmail(), savedUser.getRole().name());

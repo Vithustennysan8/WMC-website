@@ -138,7 +138,7 @@ const Login = () => {
                 loading={loading}
                 disabled={loading}
               >
-                {loading ? <LoadingSpinner size="small" /> : 'Sign In'}
+                Sign In
               </Button>
             </form>
 

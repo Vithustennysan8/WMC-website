@@ -1,16 +1,18 @@
 package com.welcomemobilecity.dto;
 
+import com.welcomemobilecity.entity.AdvanceBooking;
 import com.welcomemobilecity.entity.Product;
 import com.welcomemobilecity.entity.ProductRequest;
 
-public class ProductMapper {
+public class Mapper {
 
-    public static ProductDTO toDTO(Product product) {
+    public static ProductResponseDTO toDTO(Product product) {
         if (product == null) {
             return null;
         }
 
-        return ProductDTO.builder()
+        return ProductResponseDTO.builder()
+                .id(product.getId())
                 .name(product.getName())
                 .description(product.getDescription())
                 .price(product.getPrice())
@@ -25,12 +27,13 @@ public class ProductMapper {
                 .build();
     }
 
-    public static ProductResponseDTO toDTO(ProductRequest productRequest){
+    public static ProductRequestResponseDTO toDTO(ProductRequest productRequest){
         if (productRequest == null) {
             return null;
         }
 
-        return ProductResponseDTO.builder()
+        return ProductRequestResponseDTO.builder()
+                .id(productRequest.getId())
                 .productName(productRequest.getProductName())
                 .category(productRequest.getCategory() != null ? productRequest.getCategory().getName() : null)
                 .description(productRequest.getDescription())
@@ -40,6 +43,26 @@ public class ProductMapper {
                 .createdAt(productRequest.getCreatedAt())
                 .adminReply(productRequest.getAdminReply())
                 .user(productRequest.getUser() != null ? productRequest.getUser().getName() : null)
+                .build();
+    }
+
+    public static AdvanceBookingResponseDTO toDTO(AdvanceBooking advanceBooking) {
+        if (advanceBooking == null) {
+            return null;
+        }
+
+        return AdvanceBookingResponseDTO.builder()
+                .id(advanceBooking.getId())
+                .product(advanceBooking.getProduct() != null ? advanceBooking.getProduct().getName() : null)
+                .user(advanceBooking.getUser() != null ? advanceBooking.getUser().getName() : null)
+                .quantity(advanceBooking.getQuantity())
+                .totalAmount(advanceBooking.getTotalAmount())
+                .preferredDate(advanceBooking.getPreferredDate())
+                .notes(advanceBooking.getNotes())
+                .status(advanceBooking.getStatus().name().toLowerCase())
+                .adminNotes(advanceBooking.getAdminNotes())
+                .createdAt(advanceBooking.getCreatedAt())
+                .updatedAt(advanceBooking.getUpdatedAt())
                 .build();
     }
 }

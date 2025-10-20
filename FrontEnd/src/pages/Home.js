@@ -2,8 +2,10 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import Button from '../components/UI/Button';
 import Card from '../components/UI/Card';
+import { useAuth } from '../context/AuthContext';
 
 const Home = () => {
+  const { isAuthenticated } = useAuth();
   const categories = [
     {
       name: 'Mobile Phones',
@@ -229,11 +231,21 @@ const Home = () => {
             Join thousands of satisfied customers and experience the best in mobile technology
           </p>
           <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
-            <Link to="/register">
-              <Button size="large" className="shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300 px-8 py-4 text-lg font-semibold">
-                🚀 Create Account
-              </Button>
-            </Link>
+            {isAuthenticated ? (
+              <Link to="/dashboard">
+                <Button size="large" className="shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300 px-8 py-4 text-lg font-semibold">
+                  🚀 Dashboard
+                </Button>
+              </Link>
+            ) : (
+              <>
+                <Link to="/register">
+                  <Button size="large" className="shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300 px-8 py-4 text-lg font-semibold">
+                    🚀 Create Account
+                  </Button>
+                </Link>
+              </>
+            )}
             <Link to="/products">
               <Button variant="outline" size="large" className="border-2 border-white text-white hover:bg-white hover:text-primary-600 shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300 px-8 py-4 text-lg font-semibold">
                 🛒 Shop Now

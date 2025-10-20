@@ -26,5 +26,5 @@ public class RegisterRequest {
     
     private String address;
     
-    private User.Role role = User.Role.USER;
+    private String role;
 }

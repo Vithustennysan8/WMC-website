@@ -190,7 +190,7 @@ const Register = () => {
                 loading={loading}
                 disabled={loading}
               >
-                {loading ? <LoadingSpinner size="small" /> : 'Create Account'}
+                Create Account
               </Button>
             </form>
 

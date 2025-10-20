@@ -246,7 +246,7 @@ const UserDashboard = () => {
                   {recentBookings.map((booking) => (
                     <div key={booking.id} className="border-b border-gray-200 pb-3 last:border-b-0">
                       <div className="flex justify-between items-start mb-1">
-                        <h4 className="font-medium text-gray-900 text-sm">{booking.productName}</h4>
+                        <h4 className="font-medium text-gray-900 text-sm">{booking.product}</h4>
                         {getStatusBadge(booking.status)}
                       </div>
                       <p className="text-xs text-gray-500">{formatDate(booking.createdAt)}</p>

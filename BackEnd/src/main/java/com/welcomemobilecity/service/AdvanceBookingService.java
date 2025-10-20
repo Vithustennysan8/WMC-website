@@ -1,6 +1,9 @@
 package com.welcomemobilecity.service;
 
 import com.welcomemobilecity.dto.AdvanceBookingDto;
+import com.welcomemobilecity.dto.AdvanceBookingResponseDTO;
+import com.welcomemobilecity.dto.Mapper;
+import com.welcomemobilecity.dto.ProductResponseDTO;
 import com.welcomemobilecity.entity.AdvanceBooking;
 import com.welcomemobilecity.entity.Product;
 import com.welcomemobilecity.entity.User;
@@ -46,15 +49,14 @@ public class AdvanceBookingService {
                 .orElseThrow(() -> new RuntimeException("Booking not found with id: " + id));
     }
     
-    public AdvanceBooking createBooking(AdvanceBookingDto bookingDto, User user) {
+    public AdvanceBookingResponseDTO createBooking(AdvanceBookingDto bookingDto, User user) {
         // Validate product exists and is active
         Product product = productRepository.findById(bookingDto.getProductId())
                 .orElseThrow(() -> new RuntimeException("Product not found"));
-        
+
         if (!product.getActive()) {
             throw new RuntimeException("Product is not available");
         }
-        
         // Check if requested quantity is available
         if (bookingDto.getQuantity() > product.getQuantity()) {
             throw new RuntimeException("Requested quantity exceeds available stock");
@@ -72,7 +74,16 @@ public class AdvanceBookingService {
         booking.setNotes(bookingDto.getNotes());
         booking.setStatus(AdvanceBooking.Status.PENDING);
         
-        return advanceBookingRepository.save(booking);
+        advanceBookingRepository.save(booking);
+
+        return AdvanceBookingResponseDTO.builder()
+                .id(booking.getId())
+                .product(booking.getProduct().getName())
+                .totalAmount(booking.getTotalAmount())
+                .quantity(booking.getQuantity())
+                .status(booking.getStatus().name())
+                .preferredDate(booking.getPreferredDate())
+                .build();
     }
     
     public AdvanceBooking updateBooking(Long id, AdvanceBooking bookingData, User user) {

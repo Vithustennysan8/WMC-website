@@ -1,23 +1,28 @@
 package com.welcomemobilecity.dto;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-@Getter
-@Setter
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 @Builder
 public class ProductResponseDTO {
-    private String productName;
-    private String category;
+    private Long id;
+    private String name;
     private String description;
-    private BigDecimal expectedPrice;
-    private String urgency;
-    private String status;
+    private BigDecimal price;
+    private Integer quantity;
+    private String category;
+    private String brand;
+    private String sku;
+    private String imageUrl;
+    private Boolean active;
     private LocalDateTime createdAt;
-    private String adminReply;
-    private String user;
+    private LocalDateTime updatedAt;
 }
