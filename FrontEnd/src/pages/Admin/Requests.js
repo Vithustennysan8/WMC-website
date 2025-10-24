@@ -22,8 +22,8 @@ const AdminRequests = () => {
     setLoading(true);
     try {
       const response = await requestsAPI.getAll();
-      console.log('Requests API Response:', response.data);
-      setRequests(response.data.requests || response.data || []);
+      setRequests(response.data.requests || []);
+      console.log('Requests:', requests);
     } catch (error) {
       toast.error('Failed to fetch requests');
       console.error('Error fetching requests:', error);
@@ -127,7 +127,7 @@ const AdminRequests = () => {
                         {request.productName}
                       </h3>
                       <p className="text-sm text-gray-600">
-                        Requested by: {request.user?.name} ({request.user?.email})
+                        Requested by: {request?.user} ({request?.userEmail})
                       </p>
                     </div>
                     <div className="flex gap-2">

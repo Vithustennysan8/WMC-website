@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
+import { NotificationProvider } from './context/NotificationContext';
 import Layout from './components/Layout/Layout';
 import LoadingSpinner from './components/UI/LoadingSpinner';
 
@@ -14,6 +15,7 @@ import Register from './pages/Auth/Register';
 // Protected Pages
 import UserDashboard from './pages/User/Dashboard';
 import UserProfile from './pages/User/Profile';
+import UserNotifications from './pages/User/Notifications';
 import ProductRequest from './pages/User/ProductRequest';
 import AdvanceBooking from './pages/User/AdvanceBooking';
 import RepairTracking from './pages/User/RepairTracking';
@@ -70,8 +72,9 @@ function App() {
 
   return (
     <Router>
-      <div className="App">
-        <Routes>
+      <NotificationProvider>
+        <div className="App">
+          <Routes>
           {/* Public Routes */}
           <Route path="/" element={<Layout><Home /></Layout>} />
           <Route path="/products" element={<Layout><Products /></Layout>} />
@@ -132,6 +135,14 @@ function App() {
             element={
               <ProtectedRoute requiredRole="user">
                 <Layout><RepairTracking /></Layout>
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/user/notifications" 
+            element={
+              <ProtectedRoute requiredRole="user">
+                <Layout><UserNotifications /></Layout>
               </ProtectedRoute>
             } 
           />
@@ -196,8 +207,9 @@ function App() {
 
           {/* Catch all route */}
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </div>
+          </Routes>
+        </div>
+      </NotificationProvider>
     </Router>
   );
 }

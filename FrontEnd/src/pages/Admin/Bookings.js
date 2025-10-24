@@ -18,8 +18,8 @@ const AdminBookings = () => {
     setLoading(true);
     try {
       const response = await bookingsAPI.getAll();
-      console.log('Bookings API Response:', response.data);
-      setBookings(response.data.bookings || response.data || []);
+      console.log('Bookings:', bookings);
+      setBookings(response.data.bookings || []);
     } catch (error) {
       toast.error('Failed to fetch bookings');
       console.error('Error fetching bookings:', error);
@@ -89,7 +89,7 @@ const AdminBookings = () => {
                         {booking.productName}
                       </h3>
                       <p className="text-sm text-gray-600">
-                        Booked by: {booking.user?.name} ({booking.user?.email})
+                        Booked by: {booking?.user} ({booking?.userEmail})
                       </p>
                     </div>
                     {getStatusBadge(booking.status)}

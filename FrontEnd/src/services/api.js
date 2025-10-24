@@ -112,6 +112,8 @@ export const notificationsAPI = {
   update: (id, notificationData) => api.put(`/notifications/${id}`, notificationData),
   delete: (id) => api.delete(`/notifications/${id}`),
   getUserNotifications: () => api.get('/notifications/user'),
+  getUnreadNotifications: () => api.get('/notifications/unread'),
+  getUnreadCount: () => api.get('/notifications/unread/count'),
   markAsRead: (id) => api.patch(`/notifications/${id}/read`),
   markAllAsRead: () => api.patch('/notifications/read-all'),
 };

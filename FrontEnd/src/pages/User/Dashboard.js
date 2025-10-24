@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { requestsAPI, bookingsAPI, repairAPI, notificationsAPI } from '../../services/api';
+import { useNotifications } from '../../context/NotificationContext';
+import { requestsAPI, bookingsAPI, repairAPI } from '../../services/api';
 import Card from '../../components/UI/Card';
 import Button from '../../components/UI/Button';
 import Badge from '../../components/UI/Badge';
@@ -10,11 +11,11 @@ import { toast } from 'react-toastify';
 
 const UserDashboard = () => {
   const { user } = useAuth();
+  const { unreadCount } = useNotifications();
   const [stats, setStats] = useState({
     requests: 0,
     bookings: 0,
-    repairs: 0,
-    notifications: 0
+    repairs: 0
   });
   const [recentRequests, setRecentRequests] = useState([]);
   const [recentBookings, setRecentBookings] = useState([]);
@@ -28,11 +29,10 @@ const UserDashboard = () => {
   const fetchDashboardData = async () => {
     setLoading(true);
     try {
-      const [requestsRes, bookingsRes, repairsRes, notificationsRes] = await Promise.all([
+      const [requestsRes, bookingsRes, repairsRes] = await Promise.all([
         requestsAPI.getUserRequests(),
         bookingsAPI.getUserBookings(),
-        repairAPI.getUserRepairs(),
-        notificationsAPI.getUserNotifications()
+        repairAPI.getUserRepairs()
       ]);
 
       setRecentRequests(requestsRes.data.slice(0, 3));
@@ -42,8 +42,7 @@ const UserDashboard = () => {
       setStats({
         requests: requestsRes.data.length,
         bookings: bookingsRes.data.length,
-        repairs: repairsRes.data.length,
-        notifications: notificationsRes.data.filter(n => !n.read).length
+        repairs: repairsRes.data.length
       });
     } catch (error) {
       toast.error('Failed to fetch dashboard data');
@@ -144,27 +143,36 @@ const UserDashboard = () => {
             </Card.Body>
           </Card>
 
-          <Card>
-            <Card.Body>
-              <div className="flex items-center">
-                <div className="flex-shrink-0">
-                  <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
-                    <span className="text-purple-600 text-lg">🔔</span>
+          <Link to="/user/notifications">
+            <Card className="hover:shadow-lg transition-shadow duration-300 cursor-pointer">
+              <Card.Body>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center">
+                    <div className="flex-shrink-0">
+                      <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                        <span className="text-purple-600 text-lg">🔔</span>
+                      </div>
+                    </div>
+                    <div className="ml-4">
+                      <p className="text-sm font-medium text-gray-600">Notifications</p>
+                      <p className="text-2xl font-bold text-gray-900">{unreadCount}</p>
+                    </div>
                   </div>
+                  {unreadCount > 0 && (
+                    <Badge variant="danger" size="small">
+                      {unreadCount} unread
+                    </Badge>
+                  )}
                 </div>
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-600">Notifications</p>
-                  <p className="text-2xl font-bold text-gray-900">{stats.notifications}</p>
-                </div>
-              </div>
-            </Card.Body>
-          </Card>
+              </Card.Body>
+            </Card>
+          </Link>
         </div>
 
         {/* Quick Actions */}
         <div className="mb-8">
           <h2 className="text-xl font-semibold text-gray-900 mb-4">Quick Actions</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <Link to="/user/request-product">
               <Card className="hover:shadow-lg transition-shadow duration-300 cursor-pointer">
                 <Card.Body className="text-center">
@@ -191,6 +199,21 @@ const UserDashboard = () => {
                   <div className="text-4xl mb-3">🔧</div>
                   <h3 className="font-semibold text-gray-900 mb-2">Repair Tracking</h3>
                   <p className="text-sm text-gray-600">Track your repair services</p>
+                </Card.Body>
+              </Card>
+            </Link>
+
+            <Link to="/user/notifications">
+              <Card className="hover:shadow-lg transition-shadow duration-300 cursor-pointer">
+                <Card.Body className="text-center">
+                  <div className="text-4xl mb-3">🔔</div>
+                  <h3 className="font-semibold text-gray-900 mb-2">Notifications</h3>
+                  <p className="text-sm text-gray-600">View all notifications</p>
+                  {unreadCount > 0 && (
+                    <Badge variant="danger" size="small" className="mt-2">
+                      {unreadCount} unread
+                    </Badge>
+                  )}
                 </Card.Body>
               </Card>
             </Link>

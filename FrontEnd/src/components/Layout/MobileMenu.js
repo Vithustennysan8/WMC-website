@@ -101,6 +101,16 @@ const MobileMenu = ({ isOpen, onClose }) => {
                   </svg>
                   Advance Booking
                 </Link>
+                <Link
+                  to="/user/notifications"
+                  className="group flex items-center px-4 py-3 text-gray-700 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-all duration-200 font-medium"
+                  onClick={onClose}
+                >
+                  <svg className="w-5 h-5 mr-3 text-gray-400 group-hover:text-primary-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-5 5v-5zM4.828 7l2.586 2.586a2 2 0 002.828 0L12.828 7H4.828zM4 7h16v2H4V7z" />
+                  </svg>
+                  Notifications
+                </Link>
               </>
             )}
           </div>

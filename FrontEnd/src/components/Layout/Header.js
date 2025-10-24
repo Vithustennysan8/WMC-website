@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import Button from '../UI/Button';
+import NotificationBell from '../UI/NotificationBell';
 
 const Header = ({ onMobileMenuToggle }) => {
   const { isAuthenticated, user, logout, role } = useAuth();
@@ -59,6 +60,12 @@ const Header = ({ onMobileMenuToggle }) => {
                 >
                   Advance Booking
                 </Link>
+                <Link 
+                  to="/user/notifications" 
+                  className="text-gray-700 hover:text-primary-600 px-3 py-2 text-sm font-medium transition-colors"
+                >
+                  Notifications
+                </Link>
               </>
             )}
             {isAuthenticated && (role === 'admin' || user?.role?.toLowerCase() === 'admin') && (
@@ -110,6 +117,7 @@ const Header = ({ onMobileMenuToggle }) => {
                 <span className="text-sm text-gray-700 hidden lg:block">
                   Welcome, {user?.name}
                 </span>
+                <NotificationBell />
                 <Link to={(role === 'admin' || user?.role?.toLowerCase() === 'admin') ? '/admin/dashboard' : '/user/dashboard'}>
                   <Button variant="outline" size="small">
                     Dashboard
@@ -135,8 +143,9 @@ const Header = ({ onMobileMenuToggle }) => {
             )}
           </div>
 
-          {/* Mobile menu button */}
-          <div className="md:hidden">
+          {/* Mobile menu button and notification bell */}
+          <div className="md:hidden flex items-center space-x-2">
+            {isAuthenticated && <NotificationBell />}
             <button
               onClick={onMobileMenuToggle}
               className="text-gray-700 hover:text-primary-600 focus:outline-none focus:text-primary-600 p-2"
@@ -176,6 +185,12 @@ const Header = ({ onMobileMenuToggle }) => {
                   className="text-gray-700 hover:text-primary-600 px-3 py-2 text-sm font-medium transition-colors"
                 >
                   Advance Booking
+                </Link>
+                <Link 
+                  to="/user/notifications" 
+                  className="text-gray-700 hover:text-primary-600 px-3 py-2 text-sm font-medium transition-colors"
+                >
+                  Notifications
                 </Link>
               </>
             )}
