@@ -21,4 +21,5 @@ public class ProductRequestResponseDTO {
     private LocalDateTime createdAt;
     private String adminReply;
     private String user;
+    private String userEmail;
 }

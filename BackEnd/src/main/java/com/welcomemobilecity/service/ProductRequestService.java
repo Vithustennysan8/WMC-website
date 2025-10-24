@@ -24,6 +24,9 @@ public class ProductRequestService {
     @Autowired
     private CategoryRepository categoryRepository;
     
+    @Autowired
+    private NotificationService notificationService;
+    
     public Page<ProductRequest> getAllRequests(Pageable pageable) {
         return productRequestRepository.findAllByOrderByCreatedAtDesc(pageable);
     }
@@ -76,7 +79,17 @@ public class ProductRequestService {
         request.setUser(user);
         request.setStatus(ProductRequest.Status.PENDING);
         
-        return productRequestRepository.save(request);
+        ProductRequest savedRequest = productRequestRepository.save(request);
+        
+        // Send notification to user
+        notificationService.sendProductRequestNotification(user, "Created", requestDto.getProductName(), "PENDING");
+        
+        // Send notification to admins
+        String details = String.format("Product: %s, Category: %s, Urgency: %s", 
+                requestDto.getProductName(), category.getName(), requestDto.getUrgency());
+        notificationService.sendAdminNotification("Product Request", "created", user, details);
+        
+        return savedRequest;
     }
     
     public ProductRequest updateRequest(Long id, ProductRequestDto requestDto, User user) {
@@ -109,7 +122,12 @@ public class ProductRequestService {
             default -> ProductRequest.Urgency.MEDIUM;
         });
         
-        return productRequestRepository.save(request);
+        ProductRequest savedRequest = productRequestRepository.save(request);
+        
+        // Send notification to user
+        notificationService.sendProductRequestNotification(user, "Updated", requestDto.getProductName(), request.getStatus().name());
+        
+        return savedRequest;
     }
     
     public ProductRequest updateRequestStatus(Long id, ProductRequest.Status status, String adminReply) {
@@ -121,7 +139,13 @@ public class ProductRequestService {
             request.setAdminReply(adminReply);
         }
         
-        return productRequestRepository.save(request);
+        ProductRequest savedRequest = productRequestRepository.save(request);
+        
+        // Send notification to user about status change
+        notificationService.sendProductRequestNotification(request.getUser(), "Status Changed", 
+                request.getProductName(), status.name());
+        
+        return savedRequest;
     }
     
     public void deleteRequest(Long id, User user) {

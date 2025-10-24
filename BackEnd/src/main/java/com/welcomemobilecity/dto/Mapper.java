@@ -43,6 +43,7 @@ public class Mapper {
                 .createdAt(productRequest.getCreatedAt())
                 .adminReply(productRequest.getAdminReply())
                 .user(productRequest.getUser() != null ? productRequest.getUser().getName() : null)
+                .userEmail(productRequest.getUser() != null ? productRequest.getUser().getEmail() : null)
                 .build();
     }
 
@@ -55,6 +56,7 @@ public class Mapper {
                 .id(advanceBooking.getId())
                 .product(advanceBooking.getProduct() != null ? advanceBooking.getProduct().getName() : null)
                 .user(advanceBooking.getUser() != null ? advanceBooking.getUser().getName() : null)
+                .userEmail(advanceBooking.getUser() != null ? advanceBooking.getUser().getEmail() : null)
                 .quantity(advanceBooking.getQuantity())
                 .totalAmount(advanceBooking.getTotalAmount())
                 .preferredDate(advanceBooking.getPreferredDate())

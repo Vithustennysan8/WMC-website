@@ -20,6 +20,9 @@ public class RepairServiceService {
     @Autowired
     private RepairServiceRepository repairServiceRepository;
     
+    @Autowired
+    private NotificationService notificationService;
+    
     public Page<RepairService> getAllRepairs(Pageable pageable) {
         return repairServiceRepository.findAllByOrderByCreatedAtDesc(pageable);
     }
@@ -51,7 +54,17 @@ public class RepairServiceService {
         repair.setUser(user);
         repair.setStatus(RepairService.Status.PENDING);
         
-        return repairServiceRepository.save(repair);
+        RepairService savedRepair = repairServiceRepository.save(repair);
+        
+        // Send notification to user
+        notificationService.sendRepairNotification(user, "Created", repairData.getDeviceModel(), "PENDING");
+        
+        // Send notification to admins
+        String details = String.format("Device: %s, Issue: %s, Contact: %s", 
+                repairData.getDeviceModel(), repairData.getIssue(), repairData.getContactNumber());
+        notificationService.sendAdminNotification("Repair Service", "created", user, details);
+        
+        return savedRepair;
     }
     
     public RepairService updateRepair(Long id, RepairService repairData, User user) {
@@ -74,7 +87,12 @@ public class RepairServiceService {
         repair.setContactNumber(repairData.getContactNumber());
         repair.setPreferredDate(repairData.getPreferredDate());
         
-        return repairServiceRepository.save(repair);
+        RepairService savedRepair = repairServiceRepository.save(repair);
+        
+        // Send notification to user
+        notificationService.sendRepairNotification(user, "Updated", repairData.getDeviceModel(), repair.getStatus().name());
+        
+        return savedRepair;
     }
     
     public RepairService updateRepairStatus(Long id, RepairService.Status status, String adminNotes, String estimatedCostStr) {
@@ -101,7 +119,13 @@ public class RepairServiceService {
             repair.setCompletionDate(LocalDateTime.now());
         }
         
-        return repairServiceRepository.save(repair);
+        RepairService savedRepair = repairServiceRepository.save(repair);
+        
+        // Send notification to user about status change
+        notificationService.sendRepairNotification(repair.getUser(), "Status Changed", 
+                repair.getDeviceModel(), status.name());
+        
+        return savedRepair;
     }
     
     public void deleteRepair(Long id, User user) {

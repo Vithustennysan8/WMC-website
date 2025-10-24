@@ -1,5 +1,6 @@
 package com.welcomemobilecity.controller;
 
+import com.welcomemobilecity.dto.NotificationDto;
 import com.welcomemobilecity.entity.Notification;
 import com.welcomemobilecity.entity.User;
 import com.welcomemobilecity.service.NotificationService;
@@ -90,6 +91,22 @@ public class NotificationController {
             return ResponseEntity.ok(notifications);
         } catch (Exception e) {
             return ResponseEntity.badRequest().build();
+        }
+    }
+    
+    @GetMapping("/unread/count")
+    public ResponseEntity<Map<String, Object>> getUnreadNotificationCount() {
+        try {
+            User currentUser = authService.getCurrentUser();
+            long count = notificationService.getUnreadNotificationCount(currentUser);
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("unreadCount", count);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, Object> error = new HashMap<>();
+            error.put("message", "Error fetching unread count: " + e.getMessage());
+            return ResponseEntity.badRequest().body(error);
         }
     }
     

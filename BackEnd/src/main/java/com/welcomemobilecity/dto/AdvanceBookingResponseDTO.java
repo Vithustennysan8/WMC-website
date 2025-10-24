@@ -15,6 +15,7 @@ public class AdvanceBookingResponseDTO {
     private Long id;
     private String product;
     private String user;
+    private String userEmail;
     private Integer quantity;
     private BigDecimal totalAmount;
     private LocalDate preferredDate;

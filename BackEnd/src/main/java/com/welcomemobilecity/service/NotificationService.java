@@ -1,5 +1,6 @@
 package com.welcomemobilecity.service;
 
+import com.welcomemobilecity.dto.NotificationDto;
 import com.welcomemobilecity.entity.Notification;
 import com.welcomemobilecity.entity.User;
 import com.welcomemobilecity.repository.NotificationRepository;
@@ -7,6 +8,7 @@ import com.welcomemobilecity.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -21,6 +23,9 @@ public class NotificationService {
     
     @Autowired
     private UserRepository userRepository;
+    
+    @Autowired
+    private SimpMessagingTemplate messagingTemplate;
     
     public Page<Notification> getAllNotifications(Pageable pageable) {
         return notificationRepository.findAllByOrderByCreatedAtDesc(pageable);
@@ -162,5 +167,118 @@ public class NotificationService {
             default:
                 return userRepository.findAll();
         }
+    }
+    
+    // Enhanced notification methods for automatic notifications
+    
+    public void sendProductRequestNotification(User user, String action, String productName, String status) {
+        String title = "Product Request " + action;
+        String message = String.format("Your product request for '%s' has been %s. Status: %s", 
+                productName, action.toLowerCase(), status);
+        
+        Notification notification = createNotificationForUser(user, title, message, 
+                Notification.Type.INFO, "PRODUCT_REQUEST", action);
+        
+        sendWebSocketNotification(user, notification);
+    }
+    
+    public void sendBookingNotification(User user, String action, String productName, String status) {
+        String title = "Booking " + action;
+        String message = String.format("Your booking for '%s' has been %s. Status: %s", 
+                productName, action.toLowerCase(), status);
+        
+        Notification notification = createNotificationForUser(user, title, message, 
+                Notification.Type.INFO, "BOOKING", action);
+        
+        sendWebSocketNotification(user, notification);
+    }
+    
+    public void sendRepairNotification(User user, String action, String deviceModel, String status) {
+        String title = "Repair Service " + action;
+        String message = String.format("Your repair request for '%s' has been %s. Status: %s", 
+                deviceModel, action.toLowerCase(), status);
+        
+        Notification notification = createNotificationForUser(user, title, message, 
+                Notification.Type.INFO, "REPAIR", action);
+        
+        sendWebSocketNotification(user, notification);
+    }
+    
+    public void sendAdminNotification(String entityType, String action, User user, String details) {
+        List<User> admins = userRepository.findByRole(User.Role.ADMIN);
+        
+        String title = String.format("New %s %s", entityType, action);
+        String message = String.format("User %s (%s) has %s a %s. %s", 
+                user.getName(), user.getEmail(), action.toLowerCase(), entityType.toLowerCase(), details);
+        
+        for (User admin : admins) {
+            Notification notification = createNotificationForUser(admin, title, message, 
+                    Notification.Type.INFO, entityType, action);
+            
+            sendWebSocketNotification(admin, notification);
+        }
+    }
+    
+    private Notification createNotificationForUser(User user, String title, String message, 
+            Notification.Type type, String entityType, String action) {
+        Notification notification = new Notification();
+        notification.setTitle(title);
+        notification.setMessage(message);
+        notification.setType(type);
+        notification.setUser(user);
+        notification.setRecipientCount(1);
+        notification.setIsRead(false);
+        
+        return notificationRepository.save(notification);
+    }
+    
+    private void sendWebSocketNotification(User user, Notification notification) {
+        try {
+            NotificationDto notificationDto = NotificationDto.builder()
+                    .id(notification.getId())
+                    .title(notification.getTitle())
+                    .message(notification.getMessage())
+                    .type(notification.getType())
+                    .isRead(notification.getIsRead())
+                    .createdAt(notification.getCreatedAt())
+                    .userId(user.getId())
+                    .userName(user.getName())
+                    .userEmail(user.getEmail())
+                    .build();
+            
+            // Send to specific user
+            messagingTemplate.convertAndSendToUser(
+                    user.getEmail(), 
+                    "/queue/notifications", 
+                    notificationDto
+            );
+            
+            // Also send to general notifications topic for real-time updates
+            messagingTemplate.convertAndSend("/topic/notifications", notificationDto);
+            
+        } catch (Exception e) {
+            // Log error but don't fail the main operation
+            System.err.println("Failed to send WebSocket notification: " + e.getMessage());
+        }
+    }
+    
+    public long getUnreadNotificationCount(User user) {
+        return notificationRepository.countUnreadByUser(user);
+    }
+    
+    public NotificationDto convertToDto(Notification notification) {
+        return NotificationDto.builder()
+                .id(notification.getId())
+                .title(notification.getTitle())
+                .message(notification.getMessage())
+                .type(notification.getType())
+                .targetUsers(notification.getTargetUsers())
+                .recipientCount(notification.getRecipientCount())
+                .isRead(notification.getIsRead())
+                .createdAt(notification.getCreatedAt())
+                .userId(notification.getUser() != null ? notification.getUser().getId() : null)
+                .userName(notification.getUser() != null ? notification.getUser().getName() : null)
+                .userEmail(notification.getUser() != null ? notification.getUser().getEmail() : null)
+                .build();
     }
 }

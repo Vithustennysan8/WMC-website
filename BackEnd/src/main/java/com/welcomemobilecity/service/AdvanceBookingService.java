@@ -28,6 +28,9 @@ public class AdvanceBookingService {
     @Autowired
     private ProductRepository productRepository;
     
+    @Autowired
+    private NotificationService notificationService;
+    
     public Page<AdvanceBooking> getAllBookings(Pageable pageable) {
         return advanceBookingRepository.findAllByOrderByCreatedAtDesc(pageable);
     }
@@ -76,6 +79,14 @@ public class AdvanceBookingService {
         
         advanceBookingRepository.save(booking);
 
+        // Send notification to user
+        notificationService.sendBookingNotification(user, "Created", booking.getProduct().getName(), "PENDING");
+        
+        // Send notification to admins
+        String details = String.format("Product: %s, Quantity: %d, Total Amount: %s", 
+                booking.getProduct().getName(), booking.getQuantity(), booking.getTotalAmount());
+        notificationService.sendAdminNotification("Booking", "created", user, details);
+
         return AdvanceBookingResponseDTO.builder()
                 .id(booking.getId())
                 .product(booking.getProduct().getName())
@@ -111,7 +122,12 @@ public class AdvanceBookingService {
             booking.setTotalAmount(totalAmount);
         }
         
-        return advanceBookingRepository.save(booking);
+        AdvanceBooking savedBooking = advanceBookingRepository.save(booking);
+        
+        // Send notification to user
+        notificationService.sendBookingNotification(user, "Updated", booking.getProduct().getName(), booking.getStatus().name());
+        
+        return savedBooking;
     }
     
     public AdvanceBooking updateBookingStatus(Long id, AdvanceBooking.Status status, String adminNotes) {
@@ -134,7 +150,13 @@ public class AdvanceBookingService {
             productRepository.save(product);
         }
         
-        return advanceBookingRepository.save(booking);
+        AdvanceBooking savedBooking = advanceBookingRepository.save(booking);
+        
+        // Send notification to user about status change
+        notificationService.sendBookingNotification(booking.getUser(), "Status Changed", 
+                booking.getProduct().getName(), status.name());
+        
+        return savedBooking;
     }
     
     public void deleteBooking(Long id, User user) {
